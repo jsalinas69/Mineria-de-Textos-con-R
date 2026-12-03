@@ -16,7 +16,7 @@ options(digits = 8)    # Cantidad de dígitos significativos
 library(pacman)
 p_load(tidyverse, tidytext, tm, wordcloud, wordcloud2, 
        ggwordcloud, pdftools, patchwork, widyr, dplyr, 
-       ggpage, ggrepel, ggimage)
+       ggpage, ggrepel, ggimage, textdata, igraph, ggraph)
 
 
 #---------------------------#
@@ -212,22 +212,7 @@ discurso1_frecuencias %>% filter(n >= 3) %>%
 #### V. Análisis de Sentimientos ####
 #-----------------------------------#
 
-# 1. Diccionario de sentimientos en inglés
-get_sentiments("nrc")
-
-# Otros diccionarios: bing”, “afinn”, “loughran”, “nrc” 
-get_sentiments("bing")
-
-get_sentiments("afinn")
-
-get_sentiments("loughran")
-
-# Diccionario de sentimientos nrc en inglés
-get_sentiments("nrc") %>% 
-  dplyr::count(sentiment) %>% 
-  arrange(desc(n))
-
-# 2. Lectura de diccionario NRC en castellano 
+# 1. Lectura de diccionario NRC en castellano 
 sentimientos <- read.delim("sentimientos.txt")
 
 sentimientos <- as_tibble(sentimientos)
@@ -243,11 +228,11 @@ sentimientos <- distinct(sentimientos)
 table(sentimientos$sentimiento)
 
 
-# 3. Uniendo discurso con el diccionario de sentimientos 
+# 2. Uniendo discurso con el diccionario de sentimientos 
 discurso_sentimiento1 <- discurso1 %>% 
   inner_join(sentimientos, by = c("Token" = "palabra"))
 
-# 4. Contando y graficando los sentimientos en el discurso 
+# 3. Contando y graficando los sentimientos en el discurso 
 discurso_sentimiento1 %>% 
   dplyr::count(sentimiento) %>% 
   ggplot() + aes(x = fct_reorder(sentimiento, n),
@@ -261,7 +246,7 @@ discurso_sentimiento1 %>%
        y = "Frecuencia") +
   theme_bw()
 
-# 5. Visualizando las tres palabras más usadas por sentimiento 
+# 4. Visualizando las tres palabras más usadas por sentimiento 
 contar_palabras1 <- discurso1 %>% 
   inner_join(sentimientos,
              by = c("Token" = "palabra")) %>%
@@ -272,7 +257,7 @@ contar_palabras1 <- discurso1 %>%
 
 contar_palabras1
 
-# 6. Creando un gráfico de barras de palabras por sentimiento 
+# 5. Creando un gráfico de barras de palabras por sentimiento 
 ggplot(contar_palabras1) + 
   aes(x = fct_reorder(Token, n),
       y = n,
@@ -514,12 +499,8 @@ cooc %>%
 
 library(patchwork) 
 
-# 1. Comparando los gráficos de barras
+# Comparando los gráficos de barras
 grafico1 + grafico2
-
-# 2. Comparando la evolución del sentimiento
-evolucion1 / evolucion2
-
 
 
 #----------------------------------------------#
